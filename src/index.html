@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>bakamachi · Облачное рабочее пространство</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/gate.js" defer></script>
+</head>
+<body>
+  <header></header>
+  <main>
+    <section class="gate glass">
+      <div class="cover">
+        <div class="logo">
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <path fill="#b999ff" d="M3 31V16a15 15 0 0 1 30 0v15q0 5-5 2l-5-3-5 4-6-4-5 3q-4 3-4-2"/>
+            <g fill="#191725">
+              <ellipse cx="13" cy="16" rx="2.4" ry="3.7"/>
+              <ellipse cx="23" cy="16" rx="2.4" ry="3.7"/>
+            </g>
+          </svg>
+          bakamachi
+        </div>
+      </div>
+      <form id="unlock" method="post" action="/unlock">
+        <h2>Вход в команду</h2>
+        <p class="muted gateHint">Облачное рабочее пространство сканлейт-команды</p>
+        <label>Общий пароль
+          <input type="password" name="password" autocomplete="current-password" placeholder="Введите пароль команды" required maxlength="128">
+        </label>
+        <button type="submit" class="primary full">Продолжить</button>
+        <div role="alert" class="warning" id="error"></div>
+      </form>
+    </section>
+  </main>
+  <dialog></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

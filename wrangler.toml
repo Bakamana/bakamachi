@@ -1,0 +1,15 @@
+name = "bakamachi"
+main = "dist/server/index.js"
+compatibility_date = "2025-01-01"
+
+[build]
+command = "node scripts/build.mjs"
+
+[vars]
+SUPABASE_STORAGE_BUCKET = "bakamachi"
+
+# Секреты задаются через `npx wrangler secret put <NAME>`:
+# - TEAM_PASSWORD_RECORD (сгенерируйте командой: node scripts/hash-password.mjs "ВашПароль")
+# - SESSION_SECRET
+# - SUPABASE_URL
+# - SUPABASE_SERVICE_ROLE_KEY

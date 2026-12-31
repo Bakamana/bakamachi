@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: bakamachi
+    runtime: node
+    plan: free
+    buildCommand: node scripts/build.mjs
+    startCommand: node start.mjs
+    healthCheckPath: /healthz
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: BAKAMACHI_PASSWORD
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        value: bakamachi
