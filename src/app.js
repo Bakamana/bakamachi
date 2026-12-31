@@ -786,21 +786,22 @@
       (state.listMode
         ? `<div class="list">${visible.map(renderCardHtml).join('')}</div>`
         : `<div class="board">${lanesHtml}</div>`) +
-      (!visible.length ? `<div class="empty">Нет подходящих глав</div>` : '')
+      (!visible.length
+        ? `<div class="empty">${all.length ? 'Нет подходящих глав по выбранным фильтрам' : 'Глав пока нет — нажмите «Новая глава», чтобы начать работу'}</div>`
+        : '')
     )
   }
 
   function renderFileRowHtml(f) {
-    const isSeed = f.storage_key.startsWith('seed/')
     const archiveTag = f.is_archived ? ` · Архив${f.saved_bytes ? ` (−${fmtBytes(f.saved_bytes)})` : ''}` : ''
     const fileCommentsCount = state.comments.filter(cm => cm.file_id === f.id).length
     const ch = chapterById(f.chapter_id)
-    const canDelete = isAdmin() || (f.uploaded_by === state.userId && ch && ch.stage < 4 && !isSeed)
+    const canDelete = isAdmin() || (f.uploaded_by === state.userId && ch && ch.stage < 4)
 
     return (
       `<div class="row file">` +
       `<div class="grow">${esc(f.file_name)}` +
-      `<small style="display:block">${STEP_NAMES[f.stage_index]} · ${esc(memberName(f.uploaded_by))} · ${fmtDate(f.created_at)} · ${isSeed ? 'Материал главы' : fmtBytes(f.size_bytes)} · ${fileCategory(f)}${archiveTag}</small>` +
+      `<small style="display:block">${STEP_NAMES[f.stage_index]} · ${esc(memberName(f.uploaded_by))} · ${fmtDate(f.created_at)} · ${fmtBytes(f.size_bytes)} · ${fileCategory(f)}${archiveTag}</small>` +
       `</div>` +
       `<div class="fileActions">` +
       `<button type="button" class="bare" title="Комментировать файл" data-action="comment-file" data-chapter-id="${esc(f.chapter_id)}" data-file-id="${esc(f.id)}">${icon('chat')}${fileCommentsCount || ''}</button>` +

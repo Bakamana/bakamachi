@@ -21,7 +21,7 @@
    - `SUPABASE_URL` и `SUPABASE_SERVICE_ROLE_KEY` (для таблиц PostgreSQL и Supabase Storage Presigned URL);
    - при необходимости S3/R2 хранилища — `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`;
    - `BAKAMACHI_PASSWORD` (или `TEAM_PASSWORD_RECORD` для продакшен-воркера) и `SESSION_SECRET`.
-3. Запустите сервер (`node start.mjs`) или соберите бандл воркера (`node scripts/build.mjs` → `dist/server/index.js`). При первом подключении к пустой БД начальные данные (тайтл, 10 участников, 407 глав) инициализируются автоматически.
+3. Запустите сервер (`node start.mjs`) или соберите бандл воркера (`node scripts/build.mjs` → `dist/server/index.js`). При первом подключении к пустой БД автоматически создаются стартовый тайтл и профили команды (хранилище глав и файлов изначально чистое — команда создаёт главы с нуля).
 
 ## Как разместить сайт в интернете (деплой)
 

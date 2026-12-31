@@ -187,7 +187,7 @@ export async function gzipDecompress(bytes) {
   return u8
 }
 
-// Формирование начального состояния (407 глав, 10 участников, файлы, комментарии, события)
+// Формирование начального чистого состояния (тайтл и профили команды без демо-глав и файлов)
 export function createInitialSeed() {
   const nowIso = new Date().toISOString()
   const titleId = seedUuid(8001, 1)
@@ -204,143 +204,35 @@ export function createInitialSeed() {
   ]
 
   const memberDefs = [
-    ['Виолетта', ['admin', 'translator'], 1840],
-    ['Оксана', ['admin'], 840],
-    ['Леонид', ['publisher'], 1520],
-    ['Ванесса', ['translator'], 1660],
-    ['Августина', ['translator'], 1390],
-    ['Лидия', ['cleaner', 'typesetter'], 1750],
-    ['Роза', ['cleaner', 'typesetter'], 1450],
-    ['Злата', ['cleaner', 'typesetter'], 1370],
-    ['Савелий', ['scout'], 930],
-    ['Вероника', ['scout'], 1120]
+    ['Виолетта', ['admin', 'translator']],
+    ['Оксана', ['admin']],
+    ['Леонид', ['publisher']],
+    ['Ванесса', ['translator']],
+    ['Августина', ['translator']],
+    ['Лидия', ['cleaner', 'typesetter']],
+    ['Роза', ['cleaner', 'typesetter']],
+    ['Злата', ['cleaner', 'typesetter']],
+    ['Савелий', ['scout']],
+    ['Вероника', ['scout']]
   ]
 
-  const members = memberDefs.map(([display_name, roles, xp], idx) => ({
+  const members = memberDefs.map(([display_name, roles], idx) => ({
     id: seedUuid(8002, idx + 1),
     display_name,
     roles,
-    xp,
+    xp: 0,
     is_active: true,
     created_at: nowIso
   }))
 
-  const chapters = []
-  const files = []
-  const stepPrefixes = ['Скан', 'Клин', 'Перевод', 'Вёрстка']
-
-  for (let n = 407; n >= 1; n--) {
-    const k = n - 365
-    const stage = k > 40 ? 0 : k > 37 ? 1 : k > 35 ? 2 : k === 35 ? 3 : 4
-    const peopleIdx = [
-      8 + ((k + 600) % 2),
-      5 + ((k + 600) % 3),
-      [3, 4, 0][(k + 600) % 3],
-      5 + ((k + 601) % 3),
-      2
-    ]
-    const ready = [
-      stage > 0,
-      stage > 1 || k === 40,
-      stage > 1 || k === 39,
-      stage > 2,
-      stage > 3
-    ]
-    const paid_stages = []
-    const chapterId = seedUuid(8003, n)
-    const dueDate = isoDay(k - 35)
-    const fileDateIso = new Date(`${isoDay(Math.min(0, k - 35))}T12:00:00Z`).toISOString()
-
-    for (let j = 0; j < 4; j++) {
-      if (ready[j]) {
-        paid_stages.push(j)
-        const isTxt = j === 2
-        const fileName = `${stepPrefixes[j]}_${n}${isTxt ? '.txt' : '.png'}`
-        files.push({
-          id: seedUuid(8004, n * 10 + j),
-          chapter_id: chapterId,
-          stage_index: j,
-          uploaded_by: members[peopleIdx[j]].id,
-          file_name: fileName,
-          storage_key: `seed/${n}/${j}_${fileName}`,
-          mime_type: isTxt ? 'text/plain' : 'image/png',
-          size_bytes: isTxt ? 168 : 24576,
-          saved_bytes: stage === 4 && j < 3 ? (isTxt ? 44 : 4096) : 0,
-          is_archived: stage === 4 && j < 3,
-          sha256: null,
-          phash: null,
-          created_at: fileDateIso
-        })
-      }
-    }
-    if (stage === 4) paid_stages.push(4)
-
-    chapters.push({
-      id: chapterId,
-      title_id: titleId,
-      number: n,
-      stage,
-      due_date: dueDate,
-      source_url: null,
-      source_url_norm: null,
-      clean_ready: ready[1],
-      translation_ready: ready[2],
-      scout_id: members[peopleIdx[0]].id,
-      cleaner_id: members[peopleIdx[1]].id,
-      translator_id: members[peopleIdx[2]].id,
-      typesetter_id: members[peopleIdx[3]].id,
-      publisher_id: members[peopleIdx[4]].id,
-      paid_stages,
-      version: 1,
-      updated_at: nowIso
-    })
+  return {
+    titles,
+    members,
+    chapters: [],
+    files: [],
+    comments: [],
+    events: []
   }
-
-  const ch405Id = seedUuid(8003, 405)
-  const ch405CleanFileId = seedUuid(8004, 405 * 10 + 1)
-  const cmt1Id = seedUuid(8005, 1)
-  const comments = [
-    {
-      id: cmt1Id,
-      chapter_id: ch405Id,
-      file_id: ch405CleanFileId,
-      author_id: members[6].id,
-      parent_id: null,
-      body: 'Клин страниц готов, сложные звуки на развороте оставила на отдельном слое.',
-      is_edited: false,
-      created_at: new Date(Date.now() - 5 * 60_000).toISOString(),
-      updated_at: new Date(Date.now() - 5 * 60_000).toISOString()
-    },
-    {
-      id: seedUuid(8005, 2),
-      chapter_id: ch405Id,
-      file_id: null,
-      author_id: members[0].id,
-      parent_id: cmt1Id,
-      body: 'Отлично, сейчас дочитаю сверку перевода и глава уйдёт в тайпсет!',
-      is_edited: false,
-      created_at: new Date(Date.now() - 3 * 60_000).toISOString(),
-      updated_at: new Date(Date.now() - 3 * 60_000).toISOString()
-    }
-  ]
-
-  const eventSeeds = [
-    [6, 6, 405, 'завершила клин главы 405 · +40 XP'],
-    [17, 3, 404, 'загрузила перевод главы 404 · +50 XP'],
-    [33, 8, 403, 'добавил исходники главы 403'],
-    [48, 4, 402, 'завершила перевод главы 402 · Начат тайпсет'],
-    [70, 2, 399, 'опубликовал главу 399 · +25 XP']
-  ]
-  const events = eventSeeds.map(([mins, memberIdx, chapNum, message], idx) => ({
-    id: seedUuid(8006, idx + 1),
-    title_id: titleId,
-    chapter_id: seedUuid(8003, chapNum),
-    actor_id: members[memberIdx].id,
-    message,
-    created_at: new Date(Date.now() - mins * 60_000).toISOString()
-  }))
-
-  return { titles, members, chapters, files, comments, events }
 }
 
 // AWS S3 / Cloudflare R2 SigV4 Presigned URL генератор (СТ-10)
